@@ -1,0 +1,99 @@
+---
+// One project's scene on the home page. The scene carries the project's world, so the space behind
+// the page rebuilds itself into that world as the scene scrolls into view.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import WorldTitle from './WorldTitle.astro';
+import { worldOf } from '../data/worlds';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, summary, status, tags, links, cover, coverAlt } = project.data;
+const [primary, ...others] = links;
+const id = project.id;
+const world = worldOf(id, project.data.world);
+
+// Handheld: before and after, in frames per second at 720p.
+const fps = [
+  { game: 'Super Mario 3D World', was: 25.2, now: 60.0 },
+  { game: 'Hades', was: 36.0, now: 60.0 },
+  { game: "Bowser's Fury", was: 26.6, now: 59.9 },
+  { game: 'Zelda: Breath of the Wild', was: 15.6, now: 24.3 },
+];
+---
+
+<section class="scene stage" id={id} data-scene data-world={world} aria-labelledby={`stage-${id}`}>
+  <div class:list={['scene-inner', 'wrap', 'stage-grid', { bare: !cover }]}>
+    <div class="stage-text">
+      <WorldTitle text={title} id={`stage-${id}`} tag="h2" />
+      <div class="stage-copy">
+        <p class="stage-summary">{summary}</p>
+        {
+          world === 'slop-shop' && (
+            <p class="hud">
+              <span class="hud-count" data-token-counter>0</span>
+              <span class="hud-label">tokens burned since you got here. Click anywhere to burn more.</span>
+            </p>
+          )
+        }
+        {
+          world === 'betterdollar' && (
+            <p class="plate">
+              <span class="plate-figure">$0.00</span>
+              <span class="plate-label">left to budget, once every dollar has a job</span>
+            </p>
+          )
+        }
+        {
+          id === 'rp4-switch-tuning' && (
+            <table class="fps">
+              <caption class="visually-hidden">Frames per second at 720p, where each game started and where it is now</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Game</th>
+                  <th scope="col"><span class="visually-hidden">Out of 60 fps</span></th>
+                  <th scope="col" class="num">Then, now</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fps.map((r) => (
+                  <tr>
+                    <td class="game">{r.game}</td>
+                    <td class="bar" aria-hidden="true">
+                      <span style={`--was:${r.was};--now:${r.now}`} />
+                    </td>
+                    <td class="num">
+                      <s>{r.was.toFixed(1)}</s>
+                      {r.now.toFixed(1)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )
+        }
+        <p class="stage-facts meta">
+          <span class="status">{status}</span>
+          <span>{tags.join(', ')}</span>
+        </p>
+        <p class="stage-links">
+          {primary && <a class="btn" href={primary.href}>{primary.label}</a>}
+          {others.map((l) => <a href={l.href}>{l.label}</a>)}
+          <a href={`/work/${id}/`}>Read about the build</a>
+        </p>
+      </div>
+    </div>
+    {
+      cover && (
+        <figure class="stage-art">
+          <div class="frame">
+            <Image src={cover} alt={coverAlt ?? ''} widths={[640, 960, 1280, 1600]} sizes="(min-width: 900px) 58vw, 100vw" loading="lazy" />
+          </div>
+        </figure>
+      )
+    }
+  </div>
+</section>

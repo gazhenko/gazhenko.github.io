@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import photo from '../assets/jemmy.png';
+---
+
+<Base title="About" description="About Jemmy Gazhenko." space="pad">
+  <div class="wrap about">
+    <h1 class="page-title">About</h1>
+    <figure class="photo frame">
+      <Image src={photo} alt="Jemmy Gazhenko" widths={[240, 478]} sizes="240px" />
+    </figure>
+    <div class="prose">
+      <p class="lede">
+        I'm Jemmy. I've spent most of my career helping teams ship code better and faster: CI/CD pipelines,
+        Kubernetes, infrastructure as code, and the culture that makes those things work.
+      </p>
+      <p>
+        These days I also build games and apps by directing AI coding agents, to see how far one person can
+        take a project when the agents do most of the typing. The answer so far is further than I expected:
+        a 3D island mystery with two endings, a drift racer with online races (both at
+        <a href="https://www.clankerstudios.com">Clanker Studios</a>), a budgeting app with an on-device
+        coach, and a GPU driver tuned until a handheld hits 60 fps. You can see all of it on the
+        <a href="/#work">home page</a>.
+      </p>
+      <p>
+        What I care about hasn't changed much since I first wrote this page in 2019. I like coding, helping teams
+        do their best work, and empathy. I don't like ego. I love my family, my team and my God.
+      </p>
+      <p>
+        Away from the keyboard I <a href="/woodworking/">build furniture</a>, badly but happily.
+      </p>
+      <p>
+        The best way to reach me is email, at <a href="mailto:jemmy@gazhenko.dev">jemmy@gazhenko.dev</a>. I'm
+        also on <a href="https://x.com/JGazhenko">X</a> and <a href="https://www.linkedin.com/in/gazhenko">LinkedIn</a>.
+      </p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0 48px;
+  }
+  .page-title {
+    padding-top: calc(var(--unit) * 2);
+    margin-bottom: calc(var(--unit) * 2);
+  }
+  .photo {
+    margin: 0 0 calc(var(--unit) * 2);
+    width: 200px;
+    align-self: start;
+  }
+  .photo img {
+    width: 100%;
+    filter: grayscale(0.2);
+  }
+  .lede {
+    font-size: 1.33em;
+    line-height: 1.4;
+  }
+  @media (min-width: 800px) {
+    .about {
+      grid-template-columns: 240px minmax(0, 1fr);
+    }
+    .page-title {
+      grid-column: 1 / -1;
+    }
+    .photo {
+      width: 240px;
+    }
+  }
+</style>

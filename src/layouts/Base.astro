@@ -1,0 +1,205 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import '../styles/worlds.css';
+import { HOME, homeDarkSky, worldMeta } from '../data/worlds';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  /** The world of this page's header, and of the space when the page has no scenes of its own. */
+  world?: string;
+  /** A variant of the world for the space to show instead, such as `pad`: home without the table. */
+  space?: string;
+  /** The footer follows the last scene on the page; set this when that isn't the page's own world. */
+  footerWorld?: string;
+  /** How far the space steps back behind a page that's mostly reading, from 0 to 1. */
+  dim?: number;
+}
+
+const {
+  title,
+  description = 'Jemmy Gazhenko builds games, iPhone apps and self-hosted tools, and tunes GPU drivers for handhelds, mostly by directing AI coding agents.',
+  image,
+  world: asked,
+  space,
+  footerWorld,
+  dim = 0.5,
+} = Astro.props;
+const fullTitle = title ? `${title} | Jemmy Gazhenko` : 'Jemmy Gazhenko';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = image ? new URL(image, Astro.site).href : undefined;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/#work', label: 'Work', match: '/work' },
+  { href: '/writing/', label: 'Writing', match: '/writing' },
+  { href: '/woodworking/', label: 'Woodworking', match: '/woodworking' },
+  { href: '/about/', label: 'About', match: '/about' },
+];
+const world = asked && asked in worldMeta ? asked : HOME;
+const footer = footerWorld && footerWorld in worldMeta ? footerWorld : world;
+const sky = worldMeta[world].sky[0];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Jemmy Gazhenko: writing" href="/feed.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {
+      world === HOME ? (
+        <>
+          <meta name="theme-color" content={sky} media="(prefers-color-scheme: light)" />
+          <meta name="theme-color" content={homeDarkSky[0]} media="(prefers-color-scheme: dark)" />
+        </>
+      ) : (
+        <meta name="theme-color" content={sky} />
+      )
+    }
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <ClientRouter />
+    <script is:inline>
+      // Before the first paint: can this browser run the space? Phones lay out a window onto each
+      // world only when it can (see worlds.css), so nothing shifts when it starts.
+      try {
+        const g = document.createElement('canvas').getContext('webgl2');
+        if (g) {
+          document.documentElement.classList.add('space');
+          g.getExtension('WEBGL_lose_context')?.loseContext();
+        }
+      } catch {}
+    </script>
+  </head>
+  <body data-page-world={world} data-page-space={space} data-page-dim={dim}>
+    <!-- The space. It survives moving between pages, so the site never leaves it. -->
+    <canvas id="space" aria-hidden="true" transition:persist="space"></canvas>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header wrap" data-world={world}>
+      <a class="home" href="/" aria-current={path === '/' ? 'page' : undefined}>Jemmy Gazhenko</a>
+      <nav aria-label="Site">
+        <ul>
+          {
+            nav.map((item) => (
+              <li>
+                <a href={item.href} aria-current={path.startsWith(item.match) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer wrap" data-world={footer}>
+      <div class="footer-inner">
+        <p class="contact">Write to me at <a href="mailto:jemmy@gazhenko.dev">jemmy@gazhenko.dev</a>, or find me on <a href="https://x.com/JGazhenko" rel="me">X</a>, <a href="https://github.com/gazhenko" rel="me">GitHub</a> and <a href="https://www.linkedin.com/in/gazhenko" rel="me">LinkedIn</a>.</p>
+        <p class="meta">The games live at <a href="https://www.clankerstudios.com">Clanker Studios</a>. <a href="/feed.xml">RSS feed</a></p>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/space';
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: var(--gutter);
+    top: -100px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 8px 12px;
+    font-family: var(--display);
+    z-index: 30;
+  }
+
+  .skip:focus {
+    top: 8px;
+  }
+
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-block: var(--unit);
+    font-family: var(--display);
+    font-size: calc(1.25rem * var(--d-small));
+    font-weight: var(--d-weight-soft);
+    font-stretch: var(--d-stretch);
+    text-transform: var(--d-case);
+    line-height: var(--unit);
+  }
+
+  .site-header a {
+    text-decoration: none;
+  }
+
+  .home {
+    font-weight: var(--d-weight);
+  }
+
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px clamp(14px, 3vw, 20px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-header nav a {
+    color: var(--muted);
+  }
+
+  .site-header nav a:hover,
+  .site-header nav a[aria-current='page'] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--pen);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+
+  main {
+    min-height: 60vh;
+  }
+
+  .site-footer {
+    padding-top: calc(var(--unit) * 4);
+    padding-bottom: calc(var(--unit) * 3);
+  }
+
+  .footer-inner {
+    border-top: var(--rule-w) solid var(--ink);
+    padding-top: calc(var(--unit) * 2);
+  }
+
+  .contact {
+    font-size: 1.22em;
+    line-height: 1.45;
+    max-width: 34ch;
+    margin: 0 0 var(--unit);
+  }
+
+  .site-footer .meta {
+    margin: 0;
+  }
+</style>

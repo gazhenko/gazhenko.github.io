@@ -1,0 +1,49 @@
+---
+// A title broken into words and letters so each world can build its own lockup from it:
+// Haze blurs letter by letter, Saltmoss Harbor presses each one in clay, and so on.
+// Screen readers get the plain text from aria-label.
+interface Props {
+  text: string;
+  tag?: 'h1' | 'h2';
+  id?: string;
+}
+
+const { text, tag: Tag = 'h1', id } = Astro.props;
+const words = text.split(/\s+/).filter(Boolean);
+const lead = words.slice(0, -1);
+const last = words.slice(-1);
+
+let i = 0;
+// A fixed scatter between -1 and 1, so a letter keeps the same lean on every build.
+const lean = (n: number) => {
+  const x = Math.sin((n + 1) * 12.9898) * 43758.5453;
+  return ((x - Math.floor(x)) * 2 - 1).toFixed(2);
+};
+const letters = (word: string) => [...word].map((ch, j) => ({ ch, j, i: i++, r: lean(i) }));
+const groups = [
+  { cls: 'lead', words: lead.map(letters) },
+  { cls: 'last', words: last.map(letters) },
+].filter((g) => g.words.length > 0);
+---
+
+<Tag class="wt" id={id} aria-label={text}>
+  {
+    groups.map((g, gi) => (
+      <>
+        {gi > 0 && ' '}
+        <span class={g.cls} aria-hidden="true">
+          {g.words.map((w, wi) => (
+            <>
+              {wi > 0 && ' '}
+              <span class="w">
+                {w.map((l) => (
+                  <span class="ch" style={`--i:${l.i};--j:${l.j};--r:${l.r}`}>{l.ch}</span>
+                ))}
+              </span>
+            </>
+          ))}
+        </span>
+      </>
+    ))
+  }
+</Tag>

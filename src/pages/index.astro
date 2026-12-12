@@ -1,0 +1,383 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Stage from '../components/Stage.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import { byWeight, formatDate, year } from '../lib/format';
+import { now } from '../data/now';
+import { sequence } from '../data/worlds';
+
+const projects = (await getCollection('projects')).sort(byWeight);
+const journey = sequence.flatMap((id) => projects.filter((p) => p.id === id));
+const groups = [
+  { id: 'games', title: 'Games', note: `${projects.filter((p) => p.data.kind === 'game').length} since September 2026`, kind: 'game' },
+  { id: 'handhelds', title: 'Handheld emulation and drivers', note: 'Switch games at 720p on a Retroid Pocket 4 Pro', kind: 'handheld' },
+  { id: 'apps', title: 'Apps and sites', note: '', kind: 'app' },
+  { id: 'tools', title: 'Experiments', note: '', kind: 'tool' },
+]
+  .map((g) => ({ ...g, items: projects.filter((p) => p.data.kind === g.kind) }))
+  .filter((g) => g.items.length > 0);
+
+const posts = (await getCollection('writing')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const builds = (await getCollection('woodworking')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const nowDate = formatDate(new Date(now.date)).replace(/, \d{4}$/, '');
+---
+
+<Base>
+  <section class="scene hero" data-scene data-world="home" aria-labelledby="name">
+    <div class="scene-inner wrap hero-grid">
+      <h1 id="name" class="name"><span>Jemmy</span> <span>Gazhenko</span></h1>
+
+      <p class="now"><strong>Now, {nowDate}:</strong> {now.text}</p>
+
+      <div class="intro">
+        <p class="lede">
+          I build games, iPhone apps and self-hosted tools, and tune GPU drivers for handhelds, mostly by
+          directing AI coding agents. I try to finish what I start.
+        </p>
+        <p class="bio">My background is DevOps and platform engineering. The games live at <a href="https://www.clankerstudios.com">Clanker Studios</a>, a studio that builds every game with AI.</p>
+      </div>
+
+      <div class="hint">
+        <p>Scroll down. The space behind this page rebuilds itself into each thing I've made.</p>
+        <svg class="arrow" viewBox="0 0 60 110" aria-hidden="true">
+          <path d="M30 6C22 34 38 62 30 100" pathLength="1" />
+          <path d="M16 84l14 18 14-18" pathLength="1" />
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  {journey.map((p) => <Stage project={p} />)}
+
+  <section id="work" class="scene index" data-scene data-world="home" data-space="pad" data-dim="0.6" aria-label="Everything">
+    <div class="scene-inner wrap">
+      {
+        groups.map((g) => (
+          <section class="section" aria-labelledby={g.id}>
+            <header class="section-head">
+              <h2 id={g.id}>{g.title}</h2>
+              {g.note && <p class="meta">{g.note}</p>}
+            </header>
+            <ul class="rows">
+              {g.items.map((p) => (
+                <ProjectRow project={p} />
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+
+      <div class="section pair">
+        <section aria-labelledby="writing">
+          <header class="section-head">
+            <h2 id="writing"><a href="/writing/">Writing</a></h2>
+          </header>
+          <ul class="list">
+            {
+              posts.map((post) => (
+                <li>
+                  <a href={`/writing/${post.id}/`}>{post.data.title}</a>
+                  <span class="meta">{year(post.data.date)}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section aria-labelledby="woodworking">
+          <header class="section-head">
+            <h2 id="woodworking"><a href="/woodworking/">Woodworking</a></h2>
+          </header>
+          <ul class="list">
+            {
+              builds.map((b) => (
+                <li class="build">
+                  <a href={`/woodworking/${b.id}/`} class="thumb" tabindex="-1" aria-hidden="true">
+                    <Image src={b.data.cover} alt="" widths={[160, 320]} sizes="160px" />
+                  </a>
+                  <span>
+                    <a href={`/woodworking/${b.id}/`}>{b.data.title}</a>
+                    <span class="meta">{year(b.data.date)}. {b.data.description}</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-top: calc(var(--unit) * 1.5);
+    align-content: start;
+  }
+
+  /* On a phone the table stands at the top of the screen, and the name comes in under it. */
+  @media (max-width: 899px) and (max-aspect-ratio: 4/5) {
+    :global(html.space) .hero {
+      padding-top: 34svh;
+    }
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: calc(var(--unit) * 1.5);
+  }
+
+  .name {
+    font-size: clamp(4rem, 23vw, 13.5rem);
+    line-height: 0.84;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  .name span {
+    display: block;
+  }
+
+  .intro {
+    max-width: 40ch;
+  }
+
+  .lede {
+    font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+    line-height: 1.35;
+    margin: 0 0 var(--unit);
+  }
+
+  .bio {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  /* Notes in ballpoint. */
+  .now,
+  .hint {
+    color: var(--pen);
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .now {
+    max-width: 30ch;
+    margin: 0;
+  }
+
+  .now strong {
+    font-weight: 600;
+  }
+
+  .hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 27rem;
+  }
+
+  .hint p {
+    margin: 0;
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+
+  .arrow {
+    flex: none;
+    width: 40px;
+    height: 76px;
+    margin-top: 4px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .arrow path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 0.7s 0.5s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+  }
+
+  .arrow {
+    animation: nudge 2.4s 1.6s ease-in-out infinite;
+  }
+
+  @keyframes nudge {
+    0%,
+    60%,
+    100% {
+      translate: 0 0;
+    }
+    30% {
+      translate: 0 8px;
+    }
+  }
+
+  .arrow path + path {
+    animation-delay: 1.15s;
+    animation-duration: 0.25s;
+  }
+
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arrow path {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* On a wide window the notes stack at the top right, and the lower right is left to the table
+     standing in the space behind. */
+  @media (min-width: 900px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      grid-template-rows: auto auto auto 1fr;
+      grid-template-areas:
+        'name now'
+        'name bio'
+        'lede .'
+        'hint .';
+      column-gap: 48px;
+      row-gap: calc(var(--unit) * 1.25);
+      min-height: calc(100svh - 96px - clamp(56px, 12svh, 140px) * 2);
+    }
+
+    .name {
+      grid-area: name;
+      font-size: min(13.5rem, 15vw, 27svh);
+    }
+
+    .now {
+      grid-area: now;
+      align-self: start;
+      padding-top: clamp(1rem, 3vw, 3rem);
+    }
+
+    .intro {
+      display: contents;
+    }
+
+    .lede {
+      grid-area: lede;
+      max-width: 34ch;
+      margin: 0;
+    }
+
+    .bio {
+      grid-area: bio;
+      align-self: start;
+      max-width: 34ch;
+    }
+
+    .hint {
+      grid-area: hint;
+      align-self: end;
+    }
+  }
+
+  .index {
+    display: block;
+    min-height: 0;
+    padding-top: calc(var(--unit) * 2);
+    padding-bottom: 0;
+  }
+
+  .section + .section {
+    padding-top: calc(var(--unit) * 4);
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 24px;
+    border-top: var(--head-rule);
+    padding-top: 12px;
+    margin-bottom: calc(var(--unit) * 1.5);
+  }
+
+  .section-head h2 {
+    font-size: calc(clamp(2.5rem, 5vw, 3.5rem) * var(--d-scale));
+    color: var(--head-ink);
+  }
+
+  .section-head h2 a {
+    text-decoration: none;
+  }
+
+  .section-head h2 a:hover {
+    color: var(--pen);
+  }
+
+  .section-head .meta {
+    margin: 0;
+  }
+
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: var(--rule-w) solid var(--rule);
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: calc(var(--unit) * 4) 48px;
+  }
+
+  @media (min-width: 800px) {
+    .pair {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 1.1em;
+    line-height: 1.35;
+  }
+
+  .list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .list .build {
+    justify-content: flex-start;
+    align-items: center;
+  }
+
+  .build > span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .thumb {
+    flex: none;
+    width: 96px;
+    border: var(--rule-w) solid var(--rule);
+  }
+
+  .thumb img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+</style>

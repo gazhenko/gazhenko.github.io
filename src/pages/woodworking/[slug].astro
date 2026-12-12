@@ -1,0 +1,44 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { year } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const builds = await getCollection('woodworking');
+  return builds.map((build) => ({ params: { slug: build.id }, props: { build } }));
+}
+
+interface Props {
+  build: CollectionEntry<'woodworking'>;
+}
+
+const { build } = Astro.props;
+const { Content } = await render(build);
+---
+
+<Base title={build.data.title} description={build.data.description}>
+  <article class="wrap">
+    <header>
+      <p class="meta"><a href="/woodworking/">Woodworking</a>, {year(build.data.date)}</p>
+      <h1>{build.data.title}</h1>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  header {
+    padding-top: calc(var(--unit) * 2);
+    margin-bottom: calc(var(--unit) * 2);
+  }
+  header .meta {
+    margin: 0 0 var(--unit);
+  }
+  h1 {
+    font-size: calc(clamp(3rem, 8vw, 6rem) * var(--d-scale));
+    line-height: max(0.9, var(--d-leading));
+    color: var(--head-ink);
+  }
+</style>

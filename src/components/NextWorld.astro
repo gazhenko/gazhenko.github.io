@@ -1,0 +1,29 @@
+---
+// The end of a project's page: the next project's world. Scrolling into it rebuilds the space, and
+// following the link keeps you in that world on the next page.
+import type { CollectionEntry } from 'astro:content';
+import WorldTitle from './WorldTitle.astro';
+import { worldOf } from '../data/worlds';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, summary } = project.data;
+const href = `/work/${project.id}/`;
+---
+
+<section class="scene next" data-scene data-world={worldOf(project.id, project.data.world)} aria-labelledby="next-title">
+  <div class="scene-inner wrap">
+    <p class="next-cue meta">Next project</p>
+    <a class="next-title" href={href}>
+      <WorldTitle text={title} id="next-title" tag="h2" />
+    </a>
+    <p class="stage-summary">{summary}</p>
+    <p class="next-go">
+      <a class="btn" href={href}>Read about {title}</a>
+      <a href="/#work">All work</a>
+    </p>
+  </div>
+</section>

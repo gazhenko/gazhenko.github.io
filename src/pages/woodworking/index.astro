@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { year } from '../../lib/format';
+
+const builds = (await getCollection('woodworking')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<Base title="Woodworking" description="Furniture I've built, mostly from pine and mostly from other people's plans.">
+  <div class="wrap">
+    <h1 class="page-title">Woodworking</h1>
+    <p class="intro">Furniture I've built, mostly from pine and mostly from other people's plans.</p>
+    <ul class="builds">
+      {
+        builds.map((b) => (
+          <li>
+            <a href={`/woodworking/${b.id}/`}>
+              <span class="frame">
+                <Image src={b.data.cover} alt={b.data.coverAlt} widths={[480, 800]} sizes="(min-width: 700px) 50vw, 100vw" />
+              </span>
+              <h2>{b.data.title}</h2>
+            </a>
+            <p class="meta">{year(b.data.date)}. {b.data.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .page-title {
+    padding-top: calc(var(--unit) * 2);
+  }
+  .intro {
+    font-size: 1.22em;
+    max-width: 40ch;
+    margin: var(--unit) 0 calc(var(--unit) * 2);
+  }
+  .builds {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: calc(var(--unit) * 2) 32px;
+  }
+  .builds a {
+    text-decoration: none;
+  }
+  .builds img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .builds a:hover .frame {
+    border-color: var(--pen);
+  }
+  h2 {
+    font-size: calc(2rem * var(--d-scale));
+    margin-top: 20px;
+  }
+  .builds .meta {
+    margin: 6px 0 0;
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatMonth } from '../lib/format';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, summary, status, tags, updated } = project.data;
+---
+
+<li class="row">
+  <h3><a href={`/work/${project.id}/`}>{title}</a></h3>
+  <p class="summary">{summary}</p>
+  <p class="meta">
+    <span class:list={['status', { quiet: status === 'In development' }]}>{status}</span>
+    <span>{tags.join(', ')}</span>
+    <span>Updated {formatMonth(updated)}</span>
+  </p>
+</li>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding-block: var(--unit);
+    border-top: var(--rule-w) solid var(--rule);
+  }
+
+  h3 {
+    font-size: calc(2rem * var(--d-scale));
+    line-height: max(1.05, var(--d-leading));
+    color: var(--head-ink);
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--pen);
+    text-decoration-thickness: 2px;
+  }
+
+  .summary {
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  .meta {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .status {
+    color: var(--pen);
+  }
+
+  .status.quiet {
+    color: var(--ink);
+  }
+
+  @media (min-width: 800px) {
+    .row {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 2fr);
+      gap: 32px;
+      align-items: baseline;
+    }
+  }
+</style>

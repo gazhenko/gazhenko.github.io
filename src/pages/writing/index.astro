@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate } from '../../lib/format';
+
+const posts = (await getCollection('writing')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<Base title="Writing" description="Notes on DevOps, building software and whatever else I'm working on.">
+  <div class="wrap">
+    <h1 class="page-title">Writing</h1>
+    <ul class="posts">
+      {
+        posts.map((post) => (
+          <li>
+            <p class="meta">{formatDate(post.data.date)}</p>
+            <h2>
+              <a href={`/writing/${post.id}/`}>{post.data.title}</a>
+            </h2>
+            <p>{post.data.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .page-title {
+    padding-top: calc(var(--unit) * 2);
+    margin-bottom: calc(var(--unit) * 2);
+  }
+  .posts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: var(--measure);
+  }
+  .posts li {
+    border-top: var(--rule-w) solid var(--ink);
+    padding-block: var(--unit);
+  }
+  .posts .meta {
+    margin: 0 0 8px;
+  }
+  h2 {
+    font-size: calc(2.25rem * var(--d-scale));
+    line-height: max(1.05, var(--d-leading));
+  }
+  h2 a {
+    text-decoration: none;
+  }
+  h2 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--pen);
+  }
+  .posts li > p:last-child {
+    margin: 12px 0 0;
+  }
+</style>
