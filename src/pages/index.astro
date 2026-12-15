@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Stage from '../components/Stage.astro';
 import ProjectRow from '../components/ProjectRow.astro';
+import Career from '../components/Career.astro';
 import { byWeight, formatDate, year } from '../lib/format';
 import { now } from '../data/now';
 import { sequence } from '../data/worlds';
@@ -50,6 +51,8 @@ const nowDate = formatDate(new Date(now.date)).replace(/, \d{4}$/, '');
   </section>
 
   {journey.map((p) => <Stage project={p} />)}
+
+  <Career />
 
   <section id="work" class="scene index" data-scene data-world="home" data-space="pad" data-dim="0.6" aria-label="Everything">
     <div class="scene-inner wrap">

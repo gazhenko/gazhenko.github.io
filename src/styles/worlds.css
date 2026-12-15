@@ -148,6 +148,14 @@ main {
     --lead: 53svh;
   }
 
+  [data-world='experience'] {
+    --lead: 54svh;
+  }
+
+  [data-world='education'] {
+    --lead: 50svh;
+  }
+
   /* The world rises to the top of the screen here, so the header fades in from its world's paper. */
   html.gl .site-header::before {
     opacity: 1;
@@ -273,7 +281,66 @@ main {
   font-size: calc(var(--meta-size) * 1.08);
 }
 
+/* ---------- Experience and education, after the projects on the home page ---------- */
+
+.cv {
+  list-style: none;
+  margin: calc(var(--unit) * 1.5) 0 0;
+  padding: 0;
+  display: grid;
+  gap: calc(var(--unit) * 1.25);
+  max-width: 36rem;
+  font-family: var(--text);
+}
+
+.cv-org {
+  font-size: calc(2rem * var(--d-scale));
+  line-height: max(1.05, var(--d-leading));
+  color: var(--head-ink);
+}
+
+.cv-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 6px 0 0;
+}
+
+.cv-facts .status {
+  color: var(--pen);
+}
+
+.cv-roles {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.cv-role,
+.cv-degree {
+  font-weight: 600;
+}
+
+.cv-degree {
+  margin: 8px 0 0;
+}
+
+.cv-when {
+  margin-left: 10px;
+  white-space: nowrap;
+}
+
+.cv-summary {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+
 /* Pieces only one world shows. */
+.cv-span,
 .hud,
 .plate,
 .fps {
@@ -1115,4 +1182,177 @@ main {
   [data-world='prosody'] .stage-summary {
     margin-left: -20px;
   }
+}
+
+/* =====================================================================
+   Experience. A blueprint: a cluster drawn in white on cyanotype blue,
+   in the middle of a rolling deploy, the new version in highlighter yellow.
+   ===================================================================== */
+
+[data-world='experience'] {
+  --paper: #18406f;
+  --paper-solid: #1d4a7e;
+  --ink: #eef5ff;
+  --muted: #b3cbeb;
+  --rule: #4570a3;
+  --pen: #ffd25e;
+  --pen-soft: rgb(255 210 94 / 0.16);
+  --on-pen: #10284a;
+  --head-ink: #fff;
+
+  --display: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --text: 'Figtree Variable', 'Avenir Next', sans-serif;
+  --d-scale: 0.7;
+  --d-small: 0.8;
+  --d-weight: 700;
+  --d-weight-soft: 600;
+  --d-tracking: -0.02em;
+  --d-leading: 1.1;
+  --t-size: 1.0625rem;
+  --meta-font: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --meta-size: 0.875rem;
+  --meta-weight: 500;
+
+  --frame: 1px solid #b3cbeb;
+  --head-rule: 1px solid var(--rule);
+
+  --bg:
+    linear-gradient(rgb(220 235 255 / 0.12) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, rgb(220 235 255 / 0.12) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(rgb(220 235 255 / 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgb(220 235 255 / 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(#1d4a7e, #133660);
+  color-scheme: dark;
+}
+
+[data-world='experience'] .wt {
+  font-size: clamp(2.6rem, 10vw, 5.8rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* The whole career, drawn as a dimension line under the title. */
+[data-world='experience'] .cv-span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 30rem;
+  margin: 16px 0 0;
+  color: var(--muted);
+}
+
+[data-world='experience'] .cv-span::before,
+[data-world='experience'] .cv-span::after {
+  content: '';
+  flex: 1;
+  height: 11px;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+
+[data-world='experience'] .cv-span::before {
+  border-left: 1px solid currentColor;
+}
+
+[data-world='experience'] .cv-span::after {
+  border-right: 1px solid currentColor;
+}
+
+/* Each job hangs off one line, with a pod on it: lit for the job that's running now. */
+[data-world='experience'] .cv-item {
+  position: relative;
+  padding-left: 22px;
+  border-left: 1px solid var(--rule);
+}
+
+[data-world='experience'] .cv-item::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 0.45em;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--muted);
+  background: var(--paper);
+}
+
+[data-world='experience'] .cv-item.current::before {
+  border-color: var(--pen);
+  background: var(--pen);
+  box-shadow: 0 0 12px rgb(255 210 94 / 0.6);
+}
+
+[data-world='experience'] .cv-item:not(.current) .status {
+  color: var(--ink);
+}
+
+/* =====================================================================
+   Education. A chalkboard: chalk on slate, a binary tree walked in
+   Georgia Tech gold.
+   ===================================================================== */
+
+[data-world='education'] {
+  --paper: #26302b;
+  --paper-solid: #2f3a34;
+  --ink: #f1efe6;
+  --muted: #bcc3b6;
+  --rule: #56635a;
+  --pen: #eaaa00;
+  --pen-soft: rgb(234 170 0 / 0.16);
+  --on-pen: #1c2420;
+  --head-ink: #f6f4ea;
+
+  --display: 'Nunito Variable', 'Trebuchet MS', sans-serif;
+  --text: 'Nunito Variable', 'Avenir Next', sans-serif;
+  --d-scale: 0.85;
+  --d-small: 0.9;
+  --d-weight: 800;
+  --d-weight-soft: 700;
+  --d-tracking: 0;
+  --d-leading: 1.08;
+  --meta-font: var(--text);
+  --meta-size: 1rem;
+  --meta-weight: 600;
+
+  --head-rule: 2px solid rgb(241 239 230 / 0.5);
+
+  --bg:
+    radial-gradient(60% 40% at 30% 30%, rgb(255 255 255 / 0.05), transparent 70%),
+    radial-gradient(50% 35% at 75% 70%, rgb(255 255 255 / 0.04), transparent 70%),
+    linear-gradient(#2f3a34, #1c2420);
+  color-scheme: dark;
+}
+
+[data-world='education'] .wt {
+  font-size: clamp(3rem, 11vw, 7rem);
+  line-height: 1;
+}
+
+/* Chalk: each letter set down by hand at its own small angle, the board showing through the strokes. */
+[data-world='education'] .wt .ch {
+  rotate: calc(var(--r) * 2.5deg);
+  color: #f4f1e6;
+  background:
+    radial-gradient(circle, rgb(38 48 43 / 0.55) 0 0.6px, transparent 1px) 0 0 / 4px 5px,
+    radial-gradient(circle, rgb(38 48 43 / 0.4) 0 0.7px, transparent 1.1px) 2px 3px / 5px 4px,
+    #f4f1e6;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Underlined once, in gold chalk. */
+[data-world='education'] .wt::after {
+  content: '';
+  display: block;
+  width: min(100%, 4.4em);
+  height: 0.06em;
+  margin-top: 0.06em;
+  border-radius: 0.03em;
+  background: var(--pen);
+  opacity: 0.85;
+  rotate: -1.2deg;
+}
+
+[data-world='education'] .cv-org {
+  font-size: calc(2.2rem * var(--d-scale));
 }

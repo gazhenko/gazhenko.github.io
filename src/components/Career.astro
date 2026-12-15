@@ -1,0 +1,63 @@
+---
+// Experience and education: two scenes after the projects on the home page, each in its own world.
+// Experience is a blueprint of a cluster in the middle of a rolling deploy; education is a chalkboard
+// with a binary tree on it. Their shapes are in src/scripts/space/formations.ts, their type and colors
+// in src/styles/worlds.css, and the entries in src/data/resume.ts.
+import WorldTitle from './WorldTitle.astro';
+import { education, experience, isCurrent, jobSpan, span } from '../data/resume';
+
+const first = experience.flatMap((job) => job.roles.map((r) => r.start)).sort()[0];
+---
+
+<section class="scene stage career" id="experience" data-scene data-world="experience" aria-labelledby="stage-experience">
+  <div class="scene-inner wrap stage-grid bare">
+    <div class="stage-text">
+      <WorldTitle text="Experience" id="stage-experience" tag="h2" />
+      <p class="cv-span meta"><span>{span(first)}</span></p>
+      <ol class="cv">
+        {
+          experience.map((job) => (
+            <li class:list={['cv-item', { current: isCurrent(job) }]}>
+              <h3 class="cv-org">{job.org}</h3>
+              <p class="cv-facts meta">
+                <span class="status">{jobSpan(job)}</span>
+                <span>{job.place}</span>
+              </p>
+              <ul class="cv-roles">
+                {job.roles.map((role) => (
+                  <li>
+                    <span class="cv-role">{role.title}</span>
+                    {job.roles.length > 1 && <span class="cv-when meta">{span(role.start, role.end)}</span>}
+                    {role.summary && <p class="cv-summary">{role.summary}</p>}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="scene stage career" id="education" data-scene data-world="education" aria-labelledby="stage-education">
+  <div class="scene-inner wrap stage-grid bare">
+    <div class="stage-text">
+      <WorldTitle text="Education" id="stage-education" tag="h2" />
+      <ol class="cv">
+        {
+          education.map((school) => (
+            <li class="cv-item">
+              <h3 class="cv-org">{school.org}</h3>
+              <p class="cv-degree">{school.degree}</p>
+              <p class="cv-facts meta">
+                <span class="status">{span(school.start, school.end)}</span>
+                <span>{school.place}</span>
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
