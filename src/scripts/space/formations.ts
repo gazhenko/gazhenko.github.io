@@ -32,6 +32,8 @@ export const worldIndex: Record<string, number> = {
   sower: 7,
   betterdollar: 8,
   prosody: 9,
+  experience: 10,
+  education: 11,
 };
 
 /** How a world blends its points: 0 paints them like ink on paper, 1 adds them like light. */
@@ -48,6 +50,8 @@ export const additive: Record<string, number> = {
   sower: 0,
   betterdollar: 0,
   prosody: 0.75,
+  experience: 0.5,
+  education: 0.3,
 };
 
 /** How quickly a world's points fade with distance. */
@@ -64,6 +68,8 @@ export const fog: Record<string, number> = {
   sower: 0.0008,
   betterdollar: 0,
   prosody: 0.0005,
+  experience: 0.0005,
+  education: 0.0004,
 };
 
 type RGB = readonly [number, number, number];
@@ -893,6 +899,237 @@ function prosody(n: number): Formation {
   ]);
 }
 
+/* ---------- Experience: a cluster drawn as a blueprint, in the middle of a rolling deploy ---------- */
+
+// The cluster lies on a plane tilted back from the screen: nodes are hexagons, each with a few pods.
+// shaders.ts rolls a new version across the pods from left to right, over and over, while requests
+// fly down to the nodes from the load balancer above. Keep its tilt and the balancer in step with it.
+function experience(n: number): Formation {
+  const line = hex('#e4efff');
+  const faint = hex('#9cc0ec');
+  const C = [3.9, -0.9, -2.5] as const;
+  const tilt = 0.95;
+  const st = Math.sin(tilt);
+  const ct = Math.cos(tilt);
+  // A point on the plane at (u, v), lifted h off it toward you.
+  const plane = (u: number, v: number, h = 0) => [C[0] + u, C[1] + v * st + h * ct, C[2] - v * ct + h * st] as const;
+
+  const R = 0.82;
+  const across = Math.sqrt(3) * R;
+  const cr = seeded(13);
+  const cells: [number, number][] = [];
+  for (let j = 0; j < 5; j++)
+    for (let i = 0; i < 4; i++) {
+      // Two corners are missing, so the cluster isn't a perfect slab.
+      if ((j === 0 && i === 3) || (j === 4 && i === 0)) continue;
+      cells.push([(i + (j % 2) * 0.5 - 1.75) * across, (j - 2) * 1.5 * R]);
+    }
+  const left = Math.min(...cells.map(([u]) => u));
+  const right = Math.max(...cells.map(([u]) => u));
+
+  // Pods sit in a three by two grid of slots inside each node. Their order in the rollout runs left to
+  // right by node, a little shuffled within it; it rides in the kind, from 1 to 1.4.
+  const pods: [number, number, number][] = [];
+  for (const [cu, cv] of cells) {
+    const slots = [0, 1, 2, 3, 4, 5];
+    for (let k = slots.length - 1; k > 0; k--) {
+      const m = Math.floor(cr() * (k + 1));
+      [slots[k], slots[m]] = [slots[m], slots[k]];
+    }
+    const order = ((cu - left) / (right - left)) * 0.85;
+    for (const slot of slots.slice(0, 2 + Math.floor(cr() * 5))) {
+      pods.push([cu + ((slot % 3) - 1) * 0.36, cv + (Math.floor(slot / 3) - 0.5) * 0.4, order + cr() * 0.15]);
+    }
+  }
+
+  const corner = (k: number) => Math.PI / 6 + (k * Math.PI) / 3;
+  const LB = [4.1, 4, -5.5] as const;
+  const fan = sampler(
+    cells.map(([u, v]): Seg => {
+      const [x, y, z] = plane(u, v);
+      return [LB[0], LB[1] - 0.25, LB[2], x, y, z];
+    }),
+  );
+  const balancer = sampler(boxEdges(LB[0], LB[1], LB[2], 1.6, 0.45, 0.45));
+  // A dimension line under the cluster, with ticks at its ends and extension lines up to the nodes.
+  const bottom = -3 * R - R;
+  const dv = bottom - 0.7;
+  const [lu, ru] = [left - across / 2, right + across / 2];
+  const dims = sampler([
+    [lu, dv, 0, ru, dv, 0],
+    [lu, dv - 0.25, 0, lu, dv + 0.25, 0],
+    [ru, dv - 0.25, 0, ru, dv + 0.25, 0],
+    [lu, dv + 0.3, 0, lu, bottom - 0.12, 0],
+    [ru, dv + 0.3, 0, ru, bottom - 0.12, 0],
+  ]);
+
+  return compose(n, 111, [
+    [
+      0.2,
+      (put, r) => {
+        // The blueprint's own grid, far behind, every fifth line heavier.
+        const vertical = r() < 0.5;
+        const k = Math.round(vertical ? range(r, -17, 20) : range(r, -9, 9));
+        const along = vertical ? range(r, -11, 11) : range(r, -21, 25);
+        const major = k % 5 === 0;
+        const [x, y] = vertical ? [k * 1.2, along] : [along, k * 1.2];
+        put(x, y, -12, faint, major ? 0.3 : 0.14, 0.06, 3);
+      },
+    ],
+    [
+      0.25,
+      (put, r) => {
+        const [cu, cv] = pick(r, cells);
+        const k = Math.floor(r() * 6);
+        const t = r();
+        const rr = R * 0.92;
+        const [x, y, z] = plane(cu + rr * lerp(Math.cos(corner(k)), Math.cos(corner(k + 1)), t), cv + rr * lerp(Math.sin(corner(k)), Math.sin(corner(k + 1)), t));
+        put(x, y, z, line, 0.7, 0.04, 0);
+      },
+    ],
+    [
+      0.2,
+      (put, r) => {
+        const [u, v, order] = pick(r, pods);
+        const [x, y, z] = plane(u + range(r, -0.13, 0.13), v + range(r, -0.13, 0.13), 0.04);
+        put(x, y, z, faint, 0.85, 0.05, 1 + order * 0.4);
+      },
+    ],
+    [
+      0.06,
+      (put, r) => {
+        const [x, y, z] = fan(r);
+        put(x, y, z, faint, 0.22, 0.035, 3);
+      },
+    ],
+    [
+      0.07,
+      (put, r) => {
+        // Where each request lands. shaders.ts flies it there from the balancer.
+        const [cu, cv] = pick(r, cells);
+        const [x, y, z] = plane(cu + gauss(r) * 0.12, cv + gauss(r) * 0.12, 0.1);
+        put(x, y, z, line, 0.9, 0.06, 2);
+      },
+    ],
+    [
+      0.03,
+      (put, r) => {
+        const [x, y, z] = balancer(r);
+        put(x, y, z, line, 0.85, 0.045, 4);
+      },
+    ],
+    [
+      0.04,
+      (put, r) => {
+        const [u, v] = dims(r);
+        const [x, y, z] = plane(u, v);
+        put(x, y, z, faint, 0.6, 0.035, 3);
+      },
+    ],
+    [0.15, (put, r) => put(range(r, -12, 16), range(r, -7, 7), range(r, -20, 2), faint, 0.25, 0.04, 5)],
+  ]);
+}
+
+/* ---------- Education: a binary tree on a chalkboard, walked depth first, and a Big-O sketch ---------- */
+
+function education(n: number): Formation {
+  const chalk = hex('#f1efe6');
+  const gold = hex('#eaaa00');
+  const Z = -1.5;
+  // A complete binary tree, four levels deep. Node k's children are 2k + 1 and 2k + 2.
+  const nodes: [number, number][] = [];
+  for (let d = 0; d < 4; d++) {
+    const count = 2 ** d;
+    const spread = 1.0 * 2 ** (3 - d);
+    for (let j = 0; j < count; j++) nodes.push([4.2 + (j - (count - 1) / 2) * spread, 3.1 - d * 1.45]);
+  }
+  // Each node's turn in a preorder walk, which rides in its kind, from 1 to 1.4 (see shaders.ts).
+  const turn = nodes.map(() => 0);
+  let seen = 0;
+  const walk = (k: number) => {
+    if (k >= nodes.length) return;
+    turn[k] = seen++;
+    walk(2 * k + 1);
+    walk(2 * k + 2);
+  };
+  walk(0);
+  const NR = 0.34;
+  const edges = sampler(
+    // Child i + 1's parent is node i >> 1.
+    nodes.slice(1).map(([x, y], i): Seg => {
+      const [px, py] = nodes[i >> 1];
+      const d = Math.hypot(x - px, y - py);
+      const [ux, uy] = [(x - px) / d, (y - py) / d];
+      return [px + ux * NR, py + uy * NR, Z, x - ux * NR, y - uy * NR, Z];
+    }),
+  );
+  // Chalk skips: now and then a stroke barely touches the board.
+  const press = (r: Rand) => (r() < 0.14 ? 0.15 : range(r, 0.55, 0.85));
+
+  // The sketch: two axes, and n, n log n and n squared. n log n is in gold, drawn over and over.
+  // Kept in step with the drawing in shaders.ts.
+  const O = [4.9, -4.4] as const;
+  const W = 2.8;
+  const H = 1.8;
+  const curves = [(x: number) => 0.55 * x, (x: number) => (0.8 * x * Math.log2(1 + 7 * x)) / 3, (x: number) => x * x];
+  const axes = sampler([
+    [O[0], O[1], Z, O[0] + W + 0.2, O[1], Z],
+    [O[0], O[1], Z, O[0], O[1] + H + 0.3, Z],
+    [O[0] + W + 0.2, O[1], Z, O[0] + W, O[1] + 0.12, Z],
+    [O[0] + W + 0.2, O[1], Z, O[0] + W, O[1] - 0.12, Z],
+    [O[0], O[1] + H + 0.3, Z, O[0] - 0.12, O[1] + H + 0.1, Z],
+    [O[0], O[1] + H + 0.3, Z, O[0] + 0.12, O[1] + H + 0.1, Z],
+  ]);
+
+  const sr = seeded(17);
+  const smears = Array.from({ length: 8 }, () => [range(sr, -11, 15), range(sr, -5.5, 5.5), range(sr, 2, 4.5)] as const);
+
+  return compose(n, 121, [
+    [
+      0.12,
+      (put, r) => {
+        // Old work, wiped off in long sweeps of the eraser. Faint, since the words sit over some of it.
+        const [cx, cy, w] = pick(r, smears);
+        const x = range(r, -w, w);
+        put(cx + x, cy + 0.3 * Math.sin(x * 0.8) + gauss(r) * 0.3, -4, chalk, 0.014, 0.4, 5);
+      },
+    ],
+    [
+      0.2,
+      (put, r) => {
+        const [x, y, z] = edges(r);
+        put(x + gauss(r) * 0.012, y + gauss(r) * 0.012, z, chalk, press(r), 0.04, 0);
+      },
+    ],
+    [
+      0.27,
+      (put, r) => {
+        const k = Math.floor(r() * nodes.length);
+        const [cx, cy] = nodes[k];
+        const a = r() * TAU;
+        const rad = NR + gauss(r) * 0.012;
+        put(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, Z, chalk, press(r), 0.045, 1 + ((turn[k] + 0.5) / nodes.length) * 0.4);
+      },
+    ],
+    [
+      0.2,
+      (put, r) => {
+        if (r() < 0.3) {
+          const [x, y, z] = axes(r);
+          put(x + gauss(r) * 0.01, y + gauss(r) * 0.01, z, chalk, press(r), 0.04, 3);
+          return;
+        }
+        const c = Math.floor(r() * 3);
+        const t = r();
+        const x = O[0] + t * W;
+        const y = O[1] + Math.min(H, curves[c](t) * H);
+        put(x, y + gauss(r) * 0.012, Z, c === 1 ? gold : chalk, c === 1 ? 0.9 : press(r) * 0.8, 0.04, c === 1 ? 2 : 3);
+      },
+    ],
+    [0.21, (put, r) => put(range(r, -12, 16), range(r, -6, 6), range(r, -3, 1), chalk, 0.3, 0.03, 4)],
+  ]);
+}
+
 /* ---------- Before anything: points scattered through the dark, waiting to become a world ---------- */
 
 function scatter(n: number): Formation {
@@ -922,6 +1159,8 @@ const builders: Record<string, (n: number, dark: boolean) => Formation> = {
   sower,
   betterdollar,
   prosody,
+  experience,
+  education,
 };
 
 const cache = new Map<string, Formation>();

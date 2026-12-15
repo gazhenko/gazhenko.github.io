@@ -1,4 +1,4 @@
-// Every featured project is a world. The site is one three.js space behind the page, and scrolling
+// Every featured project is a world, and so are the experience and education scenes that follow them. The site is one three.js space behind the page, and scrolling
 // from one project to the next rebuilds that space from one world into the next.
 // A world's type and colors live in src/styles/worlds.css, and its shape in the space lives in
 // src/scripts/space/formations.ts. A project's world is its own id, or the `world` in its front matter.
@@ -24,6 +24,9 @@ export const worldMeta: Record<string, WorldMeta> = {
   betterdollar: { sky: ['#eef0e7', '#e1e5d6'] },
   // The book is drawn in lines of text, which compete with real paragraphs, so it steps further back.
   prosody: { sky: ['#171b28', '#0b0d14'], readDim: 0.8 },
+  // Not projects: the scenes after them on the home page (src/components/Career.astro).
+  experience: { sky: ['#1d4a7e', '#133660'] },
+  education: { sky: ['#2f3a34', '#1c2420'] },
 };
 
 /** The home world after dark. */

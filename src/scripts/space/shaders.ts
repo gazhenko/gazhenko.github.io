@@ -2,7 +2,8 @@
 // heading to (formations.ts). The vertex shader moves it the way each world moves, then flies it from
 // one to the other as uMix goes from 0 to 1, each point leaving at its own moment and swirling on the way.
 //
-// World numbers match worldIndex in formations.ts.
+// World numbers match worldIndex in formations.ts: 0 to 9 are home and the projects, 10 is experience
+// and 11 is education.
 
 export const pointVertex = /* glsl */ `
 uniform float uTime;
@@ -191,6 +192,56 @@ vec3 move(int w, vec3 p, float k, vec4 r, float t, inout vec4 col, inout float s
       p.y += (r.y * 2.0 - 1.0) * amp;
     } else if (k > 3.5) {
       p.y += sin(t * 0.1 + r.z * TAU) * 0.3;
+    }
+  } else if (w == 10) {
+    // Experience: a new version rolls across the cluster pod by pod, left to right. Each pod drains,
+    // then comes back up in the new color with a flash. The next rollout takes it back.
+    if (k > 0.5 && k < 1.5) {
+      square = 1.0;
+      float order = (k - 1.0) / 0.4;
+      float phase = t * 0.08;
+      float front = fract(phase) * 1.4 - 0.2;
+      float since = front - order;
+      float done = step(0.0, since);
+      float flash = done * (1.0 - smoothstep(0.0, 0.1, since));
+      float drain = (1.0 - done) * smoothstep(-0.08, 0.0, since);
+      vec3 blue = vec3(0.61, 0.75, 0.93);
+      vec3 yellow = vec3(1.0, 0.82, 0.37);
+      bool odd = mod(floor(phase), 2.0) > 0.5;
+      col.rgb = mix(odd ? yellow : blue, odd ? blue : yellow, done);
+      col.rgb = mix(col.rgb, vec3(1.0), flash * 0.85);
+      col.a *= 1.0 - drain * 0.75;
+      size *= 1.0 + flash * 0.5;
+      // Lifted off the plane as it starts, along the plane's normal (formations.ts tilts it by 0.95).
+      p += vec3(0.0, 0.5817, 0.8134) * flash * 0.25;
+    } else if (k > 1.5 && k < 2.5) {
+      // Requests fly down from the load balancer to the nodes.
+      float s = fract(t * 0.3 + r.x);
+      p = mix(vec3(4.1, 3.75, -5.5), p, s);
+      col.a *= smoothstep(0.0, 0.08, s) * (1.0 - smoothstep(0.85, 1.0, s));
+    } else if (k > 3.5 && k < 4.5) {
+      col.a *= 0.6 + 0.4 * sin(t * 3.0 + r.y * 2.0);
+    } else if (k > 4.5) {
+      p.x += sin(t * 0.09 + r.y * TAU) * 0.35;
+      p.y += sin(t * 0.12 + r.z * TAU) * 0.35;
+    }
+  } else if (w == 11) {
+    // Education: the tree is walked depth first, one node at a time, each one gold as it's visited;
+    // n log n draws itself again; chalk dust drifts down the board.
+    if (k > 0.5 && k < 1.5) {
+      float order = (k - 1.0) / 0.4;
+      float since = fract(t * 0.05) * 1.25 - order;
+      float here = 1.0 - smoothstep(0.0, 0.034, abs(since));
+      float seen = smoothstep(-0.02, 0.02, since);
+      col.rgb = mix(col.rgb, vec3(0.918, 0.667, 0.0), max(here, seen * 0.3));
+      col.a = mix(col.a, 0.95, here);
+      size *= 1.0 + here * 0.6;
+    } else if (k > 1.5 && k < 2.5) {
+      float drawn = min(1.0, fract(t * 0.06) * 1.4);
+      col.a *= 1.0 - smoothstep(drawn - 0.02, drawn, (p.x - 4.9) / 2.8);
+    } else if (k > 3.5 && k < 4.5) {
+      p.y = mod(p.y + 6.0 - t * (0.12 + r.x * 0.2), 12.0) - 6.0;
+      p.x += sin(t * 0.4 + r.y * TAU) * 0.15;
     }
   }
   return p;
