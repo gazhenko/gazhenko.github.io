@@ -50,6 +50,13 @@
         image-rendering: pixelated;
         touch-action: none;
       }
+      #menu-status {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(100%);
+        overflow: hidden;
+      }
       #boot {
         position: fixed;
         inset: 0;
@@ -122,15 +129,16 @@
   <body>
     <canvas
       id="view"
-      aria-label="ALTERIMAGE. Use arrows to select and Enter to confirm. Choose Controls for the full keyboard guide."
+      aria-label="ALTERIMAGE. Up and down select a command. Left and right change the title art. Enter confirms. Choose Controls for the full keyboard guide."
       tabindex="0"
     ></canvas>
+    <div id="menu-status" role="status" aria-atomic="true"></div>
     <div id="boot">
       <strong>ALTERIMAGE</strong><i></i>
       <div id="status" role="status">CONNECTING TO NEO-KOWLOON</div>
     </div>
     <div id="rotate">Rotate your phone for a wider view</div>
     <noscript>This game requires JavaScript and WebGL2.</noscript>
-    <script defer src="./alterimage-57ddc78b51d8.min.js"></script>
+    <script defer src="./alterimage-db137877d501.min.js"></script>
   </body>
 </html>
