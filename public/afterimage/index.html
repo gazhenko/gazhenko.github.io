@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+    <meta name="theme-color" content="#060915" />
+    <meta
+      name="description"
+      content="A memory courier. A dead client. One delivery from the future. Play AFTERIMAGE, a cinematic pixel-art stealth adventure in Neo-Kowloon, 2187."
+    />
+    <meta property="og:title" content="AFTERIMAGE — The Dead Drop" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:description"
+      content="Zev never watches the merchandise. Tonight, the merchandise is watching back."
+    />
+    <meta property="og:image" content="https://gazhenko.dev/afterimage/cover.png" />
+    <meta property="og:url" content="https://gazhenko.dev/afterimage/" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23060915'/%3E%3Cpath fill='%23fd3b57' d='M2 27L9 5H14L7 27H2M10 27L17 5H22L15 27H10M18 27L25 5H30L23 27H18'/%3E%3C/svg%3E"
+    />
+    <title>AFTERIMAGE · Chapter 01 — The Dead Drop</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #03040a;
+        color: #e7fff8;
+        overscroll-behavior: none;
+      }
+      body {
+        font: 14px/1.6 monospace;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        outline: 0;
+        image-rendering: pixelated;
+        touch-action: none;
+      }
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        background: #060915;
+        text-align: center;
+        z-index: 2;
+      }
+      #boot strong {
+        letter-spacing: 0.23em;
+        font-size: clamp(16px, 4vw, 36px);
+        font-style: italic;
+        text-shadow:
+          2px 0 #ff354d,
+          -2px 0 #57ebe1;
+      }
+      #boot i {
+        display: block;
+        overflow: hidden;
+        height: 2px;
+        background: #202a42;
+        margin: 1.3em 0;
+      }
+      #boot i:before {
+        display: block;
+        background: #44efde;
+        width: 45%;
+        height: 100%;
+        content: '';
+        animation: scan 1.35s infinite ease-in-out;
+      }
+      @keyframes scan {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(240%);
+        }
+      }
+      #status {
+        font-size: 11px;
+        letter-spacing: 0.13em;
+        color: #aaced6;
+        max-width: min(380px, 87vw);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot i:before {
+          animation: none;
+          width: 100%;
+        }
+      }
+      #rotate {
+        display: none;
+        position: fixed;
+        bottom: 10vh;
+        left: 0;
+        right: 0;
+        text-align: center;
+        color: #8fc8c9;
+        font-size: 12px;
+      }
+      @media (orientation: portrait) and (pointer: coarse) {
+        #rotate {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      id="view"
+      aria-label="AFTERIMAGE. Use arrows to select and Enter to confirm. Choose Controls for the full keyboard guide."
+      tabindex="0"
+    ></canvas>
+    <div id="boot">
+      <strong>AFTERIMAGE</strong><i></i>
+      <div id="status" role="status">CONNECTING TO NEO-KOWLOON</div>
+    </div>
+    <div id="rotate">Rotate your phone for a wider view</div>
+    <noscript>This game requires JavaScript and WebGL2.</noscript>
+    <script defer src="./afterimage-4c5c2630f9a6.min.js"></script>
+  </body>
+</html>
