@@ -277,7 +277,11 @@ let counter: HTMLElement | null = null;
 
 function onPage() {
   measure();
+  counterObserver.disconnect();
+  stopCounter();
+  shownTokens = '';
   counter = document.querySelector<HTMLElement>('[data-token-counter]');
+  if (counter) counterObserver.observe(counter);
   dirty = true;
 }
 
@@ -352,19 +356,34 @@ let tokens = 0;
 let rate = 1420;
 let tokenClock = 0;
 let shownTokens = '';
+let counterFrame: number | null = null;
+
+function stopCounter() {
+  if (counterFrame !== null) cancelAnimationFrame(counterFrame);
+  counterFrame = null;
+  tokenClock = 0;
+}
+
+// Only animate the counter while it's on screen. A layout read on every
+// frame can otherwise force the browser to flush the scene's style changes.
+const counterObserver = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (entry.target !== counter) continue;
+    if (!entry.isIntersecting) stopCounter();
+    else if (counterFrame === null) counterFrame = requestAnimationFrame(burn);
+  }
+});
+
 function burn(now: number) {
-  requestAnimationFrame(burn);
+  if (!counter?.isConnected) return stopCounter();
+  counterFrame = requestAnimationFrame(burn);
   const dt = tokenClock ? Math.min(0.2, (now - tokenClock) / 1000) : 0;
   tokenClock = now;
-  if (!counter || !counter.isConnected) return;
-  const r = counter.getBoundingClientRect();
-  if (r.bottom < 0 || r.top > window.innerHeight) return;
   tokens += rate * dt;
   rate *= 1 + 0.015 * dt;
   const text = short(tokens);
   if (text !== shownTokens) counter.textContent = shownTokens = text;
 }
-requestAnimationFrame(burn);
 document.addEventListener('pointerdown', (e) => {
   if (!(e.target as Element).closest?.("[data-world='slop-shop']")) return;
   tokens += rate * (2 + Math.random() * 3);
